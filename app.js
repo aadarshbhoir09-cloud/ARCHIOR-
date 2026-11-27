@@ -1,601 +1,589 @@
-// Wosti Multi Cuisine Family Restaurant - Interactive App Engine
+// Archior Interior Design - Interactive Application Logic
 
 document.addEventListener('DOMContentLoaded', () => {
-  // State
-  let currentCategory = 'all';
-  let currentDiet = 'all';
-  let searchQuery = '';
-  let maxPrice = 2000;
-  let cart = JSON.parse(localStorage.getItem('wosti_cart')) || [];
-  let favorites = JSON.parse(localStorage.getItem('wosti_favs')) || ['fav-1', 'fav-2', 'fav-3', 'fav-4'];
-
-  // DOM Elements
-  const categoryContainer = document.getElementById('category-tabs');
-  const menuGrid = document.getElementById('menu-items-grid');
-  const searchInput = document.getElementById('search-input');
-  const clearSearchBtn = document.getElementById('clear-search');
-  const dietFilterButtons = document.querySelectorAll('.diet-filter-btn');
-  const activeCountBadge = document.getElementById('active-dish-count');
-  const emptyState = document.getElementById('empty-state');
-  
-  // Cart & Floating Bar Elements
-  const floatingCartBar = document.getElementById('floating-cart-bar');
-  const cartCountBadges = document.querySelectorAll('.cart-count-badge');
-  const cartTotalDisplay = document.getElementById('cart-total-display');
-  const cartDrawer = document.getElementById('cart-drawer');
-  const cartDrawerOverlay = document.getElementById('cart-drawer-overlay');
-  const closeCartBtn = document.getElementById('close-cart-btn');
-  const cartItemsList = document.getElementById('cart-items-list');
-  const cartSubtotalEl = document.getElementById('cart-subtotal');
-  const cartTaxEl = document.getElementById('cart-tax');
-  const cartGrandTotalEl = document.getElementById('cart-grand-total');
-  const whatsappOrderBtn = document.getElementById('whatsapp-order-btn');
-  const clearCartBtn = document.getElementById('clear-cart-btn');
-
-  // Reservation Elements
-  const reserveModal = document.getElementById('reserve-modal');
-  const reserveModalOverlay = document.getElementById('reserve-modal-overlay');
-  const closeReserveBtn = document.getElementById('close-reserve-btn');
-  const openReserveBtns = document.querySelectorAll('.open-reserve-btn');
-  const reservationForm = document.getElementById('reservation-form');
-
-  // Initialize
-  renderCategoryTabs();
-  renderMenuItems();
-  updateCartUI();
-  setupEventListeners();
-
-  // Render Categories
-  function renderCategoryTabs() {
-    if (!categoryContainer) return;
-    categoryContainer.innerHTML = '';
-
-    MENU_CATEGORIES.forEach(cat => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = `category-tab flex-shrink-0 px-4 py-2.5 rounded-full text-sm font-medium transition-all duration-200 flex items-center gap-2 border border-stone-200 bg-white hover:border-[#CEE67D] ${cat.id === currentCategory ? 'active ring-2 ring-[#0F2C20]' : 'text-stone-700'}`;
-      btn.dataset.category = cat.id;
-
-      btn.innerHTML = `
-        <span>${cat.name}</span>
-        <span class="count-badge text-xs px-2 py-0.5 rounded-full font-semibold ${cat.id === currentCategory ? 'bg-[#CEE67D] text-[#0A1F17]' : 'bg-stone-100 text-stone-600'}">${cat.count}</span>
-      `;
-
-      btn.addEventListener('click', () => {
-        currentCategory = cat.id;
-        document.querySelectorAll('.category-tab').forEach(b => {
-          b.classList.remove('active', 'ring-2', 'ring-[#0F2C20]');
-          const badge = b.querySelector('.count-badge');
-          if (badge) {
-            badge.className = 'count-badge text-xs px-2 py-0.5 rounded-full font-semibold bg-stone-100 text-stone-600';
-          }
-        });
-        btn.classList.add('active', 'ring-2', 'ring-[#0F2C20]');
-        const activeBadge = btn.querySelector('.count-badge');
-        if (activeBadge) {
-          activeBadge.className = 'count-badge text-xs px-2 py-0.5 rounded-full font-semibold bg-[#CEE67D] text-[#0A1F17]';
-        }
-
-        // Scroll category button smoothly into center of container
-        btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-        renderMenuItems();
-      });
-
-      categoryContainer.appendChild(btn);
-    });
-  }
-
-  // Filter Dishes
-  function getFilteredItems() {
-    return MENU_ITEMS.filter(item => {
-      // Category filter
-      if (currentCategory === 'chefs-picks') {
-        if (!item.chefSpecial) return false;
-      } else if (currentCategory !== 'all' && item.category !== currentCategory) {
-        return false;
-      }
-
-      // Diet filter
-      if (currentDiet === 'veg' && item.diet !== 'veg') return false;
-      if (currentDiet === 'nonveg' && item.diet !== 'nonveg') return false;
-      if (currentDiet === 'egg' && item.diet !== 'egg') return false;
-      if (currentDiet === 'bestseller' && !item.bestseller) return false;
-      if (currentDiet === 'chef' && !item.chefSpecial) return false;
-
-      // Search Query
-      if (searchQuery.trim() !== '') {
-        const q = searchQuery.toLowerCase().trim();
-        const matchName = item.name.toLowerCase().includes(q);
-        const matchCategory = item.categoryName.toLowerCase().includes(q);
-        const matchDesc = item.description ? item.description.toLowerCase().includes(q) : false;
-        if (!matchName && !matchCategory && !matchDesc) return false;
-      }
-
-      return true;
-    });
-  }
-
-  // Render Menu Items
-  function renderMenuItems() {
-    if (!menuGrid) return;
-    const items = getFilteredItems();
-
-    if (activeCountBadge) {
-      activeCountBadge.textContent = `${items.length} ${items.length === 1 ? 'Dish' : 'Dishes'} Available`;
-    }
-
-    if (items.length === 0) {
-      menuGrid.innerHTML = '';
-      if (emptyState) emptyState.classList.remove('hidden');
-      return;
-    } else {
-      if (emptyState) emptyState.classList.add('hidden');
-    }
-
-    menuGrid.innerHTML = '';
-
-    // Group items by category if "all" is selected, else render directly
-    items.forEach(item => {
-      const card = document.createElement('div');
-      card.className = 'dish-card bg-white rounded-2xl p-4 sm:p-5 border border-stone-200/80 hover:border-[#CEE67D] flex flex-col justify-between shadow-sm transition-all duration-300 relative group';
-
-      // Diet badge class
-      const dietClass = item.diet === 'veg' ? 'diet-icon-veg' : item.diet === 'nonveg' ? 'diet-icon-nonveg' : 'diet-icon-egg';
-      const dietLabel = item.diet === 'veg' ? 'Pure Veg' : item.diet === 'nonveg' ? 'Non-Veg' : 'Egg';
-
-      // Check if in cart
-      const cartItem = cart.find(c => c.id === item.id);
-      const isFav = favorites.includes(item.id);
-
-      card.innerHTML = `
-        <div>
-          <!-- Header with Diet indicator & Badges -->
-          <div class="flex items-start justify-between gap-2 mb-2.5">
-            <div class="flex items-center gap-2">
-              <span class="${dietClass}" title="${dietLabel}"></span>
-              ${item.bestseller ? '<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">Bestseller</span>' : ''}
-              ${item.chefSpecial ? '<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">Chef Special</span>' : ''}
-              ${item.spicy ? '<span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-red-50 text-red-600 border border-red-200" title="Spicy Dish">🌶️ Hot</span>' : ''}
-            </div>
-            
-            <button type="button" class="favorite-toggle text-stone-300 hover:text-red-500 transition-colors p-1" data-id="${item.id}" title="${isFav ? 'Remove from favorites' : 'Add to favorites'}">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ${isFav ? 'text-red-500 fill-current' : 'fill-none stroke-current'}" viewBox="0 0 24 24" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-              </svg>
-            </button>
-          </div>
-
-          <!-- Dish Title -->
-          <h3 class="font-serif-luxury text-lg font-bold text-[#0F2C20] group-hover:text-emerald-900 transition-colors leading-snug">
-            ${item.name}
-          </h3>
-
-          <!-- Category label -->
-          <p class="text-xs text-stone-400 font-medium mt-0.5 mb-2">${item.categoryName}</p>
-
-          <!-- Description -->
-          <p class="text-xs text-stone-500 leading-relaxed line-clamp-2 mb-4">
-            ${item.description || 'Prepared fresh with chef\'s secret spices and finest ingredients.'}
-          </p>
-        </div>
-
-        <!-- Footer: Price and Add to Plate Button -->
-        <div class="pt-3 border-t border-stone-100 flex items-center justify-between mt-auto">
-          <div>
-            <span class="text-xs text-stone-400 block font-normal">Price</span>
-            <span class="text-lg font-extrabold text-[#0F2C20]">₹${item.price.toFixed(2)}</span>
-          </div>
-
-          <div class="cart-action-container" data-id="${item.id}">
-            ${cartItem ? `
-              <div class="inline-flex items-center bg-[#0F2C20] text-white rounded-full p-1 shadow-sm">
-                <button type="button" class="qty-btn-minus w-7 h-7 flex items-center justify-center rounded-full hover:bg-[#183C2D] text-white font-bold transition-colors" data-id="${item.id}">−</button>
-                <span class="px-2.5 text-xs font-bold text-[#CEE67D]">${cartItem.qty}</span>
-                <button type="button" class="qty-btn-plus w-7 h-7 flex items-center justify-center rounded-full hover:bg-[#183C2D] text-white font-bold transition-colors" data-id="${item.id}">+</button>
-              </div>
-            ` : `
-              <button type="button" class="add-to-plate-btn px-4 py-2 rounded-full text-xs font-bold bg-[#CEE67D] text-[#0A1F17] hover:bg-[#BFDE61] hover:shadow-md transition-all duration-200 flex items-center gap-1.5" data-id="${item.id}">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
-                  <path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd" />
-                </svg>
-                <span>Add</span>
-              </button>
-            `}
-          </div>
-        </div>
-      `;
-
-      menuGrid.appendChild(card);
-    });
-
-    bindItemCardEvents();
-  }
-
-  // Event bindings for dynamic cards
-  function bindItemCardEvents() {
-    // Add to plate
-    document.querySelectorAll('.add-to-plate-btn').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        const id = btn.dataset.id;
-        addToCart(id);
-      });
-    });
-
-    // Plus quantity
-    document.querySelectorAll('.qty-btn-plus').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        const id = btn.dataset.id;
-        updateItemQty(id, 1);
-      });
-    });
-
-    // Minus quantity
-    document.querySelectorAll('.qty-btn-minus').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        const id = btn.dataset.id;
-        updateItemQty(id, -1);
-      });
-    });
-
-    // Favorites
-    document.querySelectorAll('.favorite-toggle').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const id = btn.dataset.id;
-        toggleFavorite(id);
-      });
-    });
-  }
-
-  // Cart operations
-  function addToCart(id) {
-    const item = MENU_ITEMS.find(i => i.id === id);
-    if (!item) return;
-
-    const existing = cart.find(c => c.id === id);
-    if (existing) {
-      existing.qty += 1;
-    } else {
-      cart.push({
-        id: item.id,
-        name: item.name,
-        price: item.price,
-        diet: item.diet,
-        category: item.categoryName,
-        qty: 1
-      });
-    }
-
-    saveCart();
-    updateCartUI();
-    renderMenuItems();
-    showToast(`Added ${item.name} to plate!`);
-  }
-
-  function updateItemQty(id, delta) {
-    const index = cart.findIndex(c => c.id === id);
-    if (index === -1) return;
-
-    cart[index].qty += delta;
-    if (cart[index].qty <= 0) {
-      cart.splice(index, 1);
-      showToast('Item removed from plate');
-    }
-
-    saveCart();
-    updateCartUI();
-    renderMenuItems();
-    renderCartDrawerItems();
-  }
-
-  function toggleFavorite(id) {
-    const idx = favorites.indexOf(id);
-    if (idx > -1) {
-      favorites.splice(idx, 1);
-      showToast('Removed from favorites');
-    } else {
-      favorites.push(id);
-      showToast('Saved to favorites! ❤️');
-    }
-    localStorage.setItem('wosti_favs', JSON.stringify(favorites));
-    renderMenuItems();
-  }
-
-  function saveCart() {
-    localStorage.setItem('wosti_cart', JSON.stringify(cart));
-  }
-
-  function updateCartUI() {
-    const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
-    const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
-    const tax = subtotal * 0.05; // 5% GST
-    const grandTotal = subtotal + tax;
-
-    // Badges
-    cartCountBadges.forEach(b => {
-      b.textContent = totalItems;
-      if (totalItems > 0) {
-        b.classList.remove('hidden');
-      } else {
-        b.classList.add('hidden');
-      }
-    });
-
-    if (cartTotalDisplay) {
-      cartTotalDisplay.textContent = `₹${subtotal.toFixed(2)}`;
-    }
-
-    // Floating Bar Visibility
-    if (floatingCartBar) {
-      if (totalItems > 0) {
-        floatingCartBar.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
-        floatingCartBar.classList.add('translate-y-0', 'opacity-100');
-      } else {
-        floatingCartBar.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
-        floatingCartBar.classList.remove('translate-y-0', 'opacity-100');
-      }
-    }
-
-    // Drawer Totals
-    if (cartSubtotalEl) cartSubtotalEl.textContent = `₹${subtotal.toFixed(2)}`;
-    if (cartTaxEl) cartTaxEl.textContent = `₹${tax.toFixed(2)}`;
-    if (cartGrandTotalEl) cartGrandTotalEl.textContent = `₹${grandTotal.toFixed(2)}`;
-  }
-
-  function renderCartDrawerItems() {
-    if (!cartItemsList) return;
-
-    if (cart.length === 0) {
-      cartItemsList.innerHTML = `
-        <div class="text-center py-12 text-stone-400">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 mx-auto mb-3 opacity-40 text-[#0F2C20]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-          </svg>
-          <p class="font-serif-luxury text-lg text-stone-700">Your Plate is Empty</p>
-          <p class="text-xs text-stone-500 mt-1">Explore our 200+ multi-cuisine dishes and add your favorites!</p>
-        </div>
-      `;
-      return;
-    }
-
-    cartItemsList.innerHTML = '';
-    cart.forEach(item => {
-      const dietClass = item.diet === 'veg' ? 'diet-icon-veg' : item.diet === 'nonveg' ? 'diet-icon-nonveg' : 'diet-icon-egg';
-      const li = document.createElement('div');
-      li.className = 'flex items-center justify-between p-3.5 bg-stone-50 rounded-xl border border-stone-200/80';
-
-      li.innerHTML = `
-        <div class="flex items-center gap-3">
-          <span class="${dietClass} flex-shrink-0"></span>
-          <div>
-            <h4 class="text-sm font-bold text-[#0F2C20] leading-snug">${item.name}</h4>
-            <span class="text-xs text-stone-500 font-medium">₹${item.price.toFixed(2)} each</span>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-3">
-          <div class="inline-flex items-center bg-white border border-stone-300 rounded-full p-0.5">
-            <button type="button" class="drawer-qty-minus w-6 h-6 flex items-center justify-center rounded-full hover:bg-stone-100 text-stone-700 text-xs font-bold" data-id="${item.id}">−</button>
-            <span class="px-2 text-xs font-bold text-stone-900">${item.qty}</span>
-            <button type="button" class="drawer-qty-plus w-6 h-6 flex items-center justify-center rounded-full hover:bg-stone-100 text-stone-700 text-xs font-bold" data-id="${item.id}">+</button>
-          </div>
-          <span class="text-sm font-extrabold text-[#0F2C20] w-16 text-right">₹${(item.price * item.qty).toFixed(2)}</span>
-        </div>
-      `;
-
-      cartItemsList.appendChild(li);
-    });
-
-    // Drawer qty listeners
-    cartItemsList.querySelectorAll('.drawer-qty-plus').forEach(b => {
-      b.addEventListener('click', () => updateItemQty(b.dataset.id, 1));
-    });
-    cartItemsList.querySelectorAll('.drawer-qty-minus').forEach(b => {
-      b.addEventListener('click', () => updateItemQty(b.dataset.id, -1));
-    });
-  }
-
-  // Event Listeners setup
-  function setupEventListeners() {
-    // Live Search
-    if (searchInput) {
-      searchInput.addEventListener('input', (e) => {
-        searchQuery = e.target.value;
-        if (clearSearchBtn) {
-          if (searchQuery.length > 0) {
-            clearSearchBtn.classList.remove('hidden');
-          } else {
-            clearSearchBtn.classList.add('hidden');
-          }
-        }
-        renderMenuItems();
-      });
-    }
-
-    if (clearSearchBtn) {
-      clearSearchBtn.addEventListener('click', () => {
-        searchQuery = '';
-        if (searchInput) searchInput.value = '';
-        clearSearchBtn.classList.add('hidden');
-        renderMenuItems();
-      });
-    }
-
-    // Dietary filter pills
-    dietFilterButtons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        dietFilterButtons.forEach(b => {
-          b.classList.remove('active', 'bg-[#0F2C20]', 'text-white');
-          b.classList.add('bg-white', 'text-stone-700');
-        });
-        btn.classList.add('active', 'bg-[#0F2C20]', 'text-white');
-        btn.classList.remove('bg-white', 'text-stone-700');
-
-        currentDiet = btn.dataset.diet;
-        renderMenuItems();
-      });
-    });
-
-    // Open/Close Cart Drawer
-    const openCartTriggers = document.querySelectorAll('.open-cart-btn, #floating-cart-bar');
-    openCartTriggers.forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        // Prevent opening if clicking on an interactive inner element
-        if (e.target.closest('button') && !e.target.closest('.open-cart-btn') && e.target.id !== 'floating-cart-bar') return;
-        openCartDrawer();
-      });
-    });
-
-    if (closeCartBtn) closeCartBtn.addEventListener('click', closeCartDrawer);
-    if (cartDrawerOverlay) cartDrawerOverlay.addEventListener('click', closeCartDrawer);
-
-    // Clear cart
-    if (clearCartBtn) {
-      clearCartBtn.addEventListener('click', () => {
-        if (confirm('Are you sure you want to clear your current plate?')) {
-          cart = [];
-          saveCart();
-          updateCartUI();
-          renderMenuItems();
-          renderCartDrawerItems();
-          showToast('Plate cleared');
-        }
-      });
-    }
-
-    // WhatsApp Order Dispatch
-    if (whatsappOrderBtn) {
-      whatsappOrderBtn.addEventListener('click', () => {
-        if (cart.length === 0) {
-          alert('Please add dishes to your plate before ordering!');
-          return;
-        }
-
-        const phone = '919664051701'; // Restaurant phone
-        let message = `🍽️ *New Order / Inquiry - Wosti Restaurant*\n`;
-        message += `📍 *Location:* Khandeshwar, Panvel\n`;
-        message += `━━━━━━━━━━━━━━━━━━━━━\n\n`;
-
-        cart.forEach((item, idx) => {
-          const type = item.diet === 'veg' ? '🟢' : item.diet === 'nonveg' ? '🔴' : '🟡';
-          message += `${idx + 1}. ${type} *${item.name}* x ${item.qty} = ₹${(item.price * item.qty).toFixed(2)}\n`;
-        });
-
-        const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
-        const tax = subtotal * 0.05;
-        const total = subtotal + tax;
-
-        message += `\n━━━━━━━━━━━━━━━━━━━━━\n`;
-        message += `*Subtotal:* ₹${subtotal.toFixed(2)}\n`;
-        message += `*Estimated GST (5%):* ₹${tax.toFixed(2)}\n`;
-        message += `*Total Amount:* ₹${total.toFixed(2)}\n\n`;
-        message += `💬 *Note:* Please confirm availability and preparation time. Thank you!`;
-
-        const encoded = encodeURIComponent(message);
-        window.open(`https://wa.me/${phone}?text=${encoded}`, '_blank');
-      });
-    }
-
-    // Reservation Modal Controls
-    openReserveBtns.forEach(btn => {
-      btn.addEventListener('click', openReserveModal);
-    });
-
-    if (closeReserveBtn) closeReserveBtn.addEventListener('click', closeReserveModal);
-    if (reserveModalOverlay) reserveModalOverlay.addEventListener('click', closeReserveModal);
-
-    // Reservation Form Submission
-    if (reservationForm) {
-      reservationForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const name = document.getElementById('res-name').value;
-        const phone = document.getElementById('res-phone').value;
-        const date = document.getElementById('res-date').value;
-        const time = document.getElementById('res-time').value;
-        const guests = document.getElementById('res-guests').value;
-        const notes = document.getElementById('res-notes').value || 'None';
-
-        let resMsg = `📅 *Table Reservation Request - Wosti Restaurant*\n\n`;
-        resMsg += `👤 *Name:* ${name}\n`;
-        resMsg += `📞 *Phone:* ${phone}\n`;
-        resMsg += `📆 *Date:* ${date}\n`;
-        resMsg += `⏰ *Time:* ${time}\n`;
-        resMsg += `👥 *Guests:* ${guests} People\n`;
-        resMsg += `📝 *Special Requests:* ${notes}\n\n`;
-        resMsg += `Please confirm my table reservation. Thank you!`;
-
-        const encoded = encodeURIComponent(resMsg);
-        window.open(`https://wa.me/919664051701?text=${encoded}`, '_blank');
-        closeReserveModal();
-        reservationForm.reset();
-        showToast('Reservation request sent via WhatsApp! 🎉');
-      });
-    }
-  }
-
-  function openCartDrawer() {
-    renderCartDrawerItems();
-    if (cartDrawer) {
-      cartDrawer.classList.remove('translate-x-full');
-    }
-    if (cartDrawerOverlay) {
-      cartDrawerOverlay.classList.remove('hidden');
-      setTimeout(() => cartDrawerOverlay.classList.remove('opacity-0'), 10);
-    }
-    document.body.style.overflow = 'hidden';
-  }
-
-  function closeCartDrawer() {
-    if (cartDrawer) {
-      cartDrawer.classList.add('translate-x-full');
-    }
-    if (cartDrawerOverlay) {
-      cartDrawerOverlay.classList.add('opacity-0');
-      setTimeout(() => cartDrawerOverlay.classList.add('hidden'), 300);
-    }
-    document.body.style.overflow = '';
-  }
-
-  function openReserveModal() {
-    if (reserveModal) {
-      reserveModal.classList.remove('hidden');
-      setTimeout(() => {
-        reserveModal.querySelector('.modal-content')?.classList.remove('scale-95', 'opacity-0');
-      }, 10);
-    }
-    document.body.style.overflow = 'hidden';
-  }
-
-  function closeReserveModal() {
-    if (reserveModal) {
-      reserveModal.querySelector('.modal-content')?.classList.add('scale-95', 'opacity-0');
-      setTimeout(() => reserveModal.classList.add('hidden'), 200);
-    }
-    document.body.style.overflow = '';
-  }
-
-  // Toast Notification helper
-  function showToast(message) {
-    let toast = document.getElementById('wosti-toast');
-    if (!toast) {
-      toast = document.createElement('div');
-      toast.id = 'wosti-toast';
-      toast.className = 'fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-[#0F2C20] text-white px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold shadow-2xl flex items-center gap-2 border border-[#CEE67D]/40 transition-all duration-300 opacity-0 pointer-events-none transform translate-y-3';
-      document.body.appendChild(toast);
-    }
-
-    toast.innerHTML = `
-      <span class="w-2 h-2 rounded-full bg-[#CEE67D] animate-ping"></span>
-      <span>${message}</span>
-    `;
-
-    toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-3');
-    toast.classList.add('opacity-100', 'translate-y-0');
-
-    clearTimeout(window.toastTimer);
-    window.toastTimer = setTimeout(() => {
-      toast.classList.remove('opacity-100', 'translate-y-0');
-      toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-3');
-    }, 2500);
-  }
+  initMobileMenu();
+  initSwatchSelector();
+  initBeforeAfterSlider();
+  initCostEstimator();
+  initConsultationModal();
+  initReviewsCarousel();
+  initTurnkeyGallery();
+  initQuickBookingForm();
+  initSmoothScroll();
+  initScrollMaskReveal();
+  initTextAnimations();
+  initScrollImageAnimations();
 });
+
+// 1. Mobile Menu Drawer
+function initMobileMenu() {
+  const menuBtn = document.getElementById('mobileMenuBtn');
+  const closeBtn = document.getElementById('closeMobileMenuBtn');
+  const drawer = document.getElementById('mobileNavDrawer');
+  const backdrop = document.getElementById('mobileNavBackdrop');
+  const links = document.querySelectorAll('.mobile-nav-link');
+
+  function openMenu() {
+    drawer.classList.remove('translate-x-full');
+    backdrop.classList.remove('opacity-0', 'pointer-events-none');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeMenu() {
+    drawer.classList.add('translate-x-full');
+    backdrop.classList.add('opacity-0', 'pointer-events-none');
+    document.body.style.overflow = '';
+  }
+
+  if (menuBtn) menuBtn.addEventListener('click', openMenu);
+  if (closeBtn) closeBtn.addEventListener('click', closeMenu);
+  if (backdrop) backdrop.addEventListener('click', closeMenu);
+
+  links.forEach(link => {
+    link.addEventListener('click', closeMenu);
+  });
+}
+
+// 2. Swatch Selector (Signature Furniture Showcase)
+function initSwatchSelector() {
+  const swatches = document.querySelectorAll('.swatch-btn');
+  const showcaseImg = document.getElementById('showcaseProductImg');
+  const swatchName = document.getElementById('selectedSwatchName');
+  const chairDesc = document.getElementById('chairDescriptionText');
+
+  const swatchData = {
+    olive: {
+      name: 'Forest Olive Velvet',
+      desc: 'Deep olive green velvet upholstery with hand-turned teakwood frame and acoustic foam cushioning.',
+      img: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1000&q=80'
+    },
+    sand: {
+      name: 'Sandstone Bouclé',
+      desc: 'Warm organic bouclé textured fabric with white oak base, bringing subtle Mediterranean warmth to modern spaces.',
+      img: 'https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=1000&q=80'
+    },
+    charcoal: {
+      name: 'Espresso Walnut Leather',
+      desc: 'Supple full-grain Italian leather paired with charred walnut legs for an authoritative executive or study aesthetic.',
+      img: 'https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?auto=format&fit=crop&w=1000&q=80'
+    }
+  };
+
+  swatches.forEach(btn => {
+    btn.addEventListener('click', () => {
+      swatches.forEach(s => s.classList.remove('active', 'ring-2', 'ring-offset-2', 'ring-[#27382B]'));
+      btn.classList.add('active', 'ring-2', 'ring-offset-2', 'ring-[#27382B]');
+
+      const key = btn.dataset.swatch;
+      if (swatchData[key]) {
+        if (showcaseImg) {
+          showcaseImg.style.opacity = '0.3';
+          setTimeout(() => {
+            showcaseImg.src = swatchData[key].img;
+            showcaseImg.style.opacity = '1';
+          }, 200);
+        }
+        if (swatchName) swatchName.textContent = swatchData[key].name;
+        if (chairDesc) chairDesc.textContent = swatchData[key].desc;
+      }
+    });
+  });
+}
+
+// 3. Before & After Interactive Slider
+function initBeforeAfterSlider() {
+  const slider = document.querySelector('.ba-slider');
+  if (!slider) return;
+
+  const beforeImage = slider.querySelector('.before-image');
+  const handle = slider.querySelector('.slider-handle');
+  let isDragging = false;
+
+  function setSliderPosition(x) {
+    const rect = slider.getBoundingClientRect();
+    let pos = ((x - rect.left) / rect.width) * 100;
+    if (pos < 0) pos = 0;
+    if (pos > 100) pos = 100;
+
+    beforeImage.style.width = `${pos}%`;
+    handle.style.left = `${pos}%`;
+  }
+
+  // Mouse Events
+  slider.addEventListener('mousedown', (e) => {
+    isDragging = true;
+    setSliderPosition(e.clientX);
+  });
+
+  window.addEventListener('mouseup', () => {
+    isDragging = false;
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (!isDragging) return;
+    setSliderPosition(e.clientX);
+  });
+
+  // Touch Events for Mobile
+  slider.addEventListener('touchstart', (e) => {
+    isDragging = true;
+    setSliderPosition(e.touches[0].clientX);
+  }, { passive: true });
+
+  window.addEventListener('touchend', () => {
+    isDragging = false;
+  });
+
+  window.addEventListener('touchmove', (e) => {
+    if (!isDragging) return;
+    setSliderPosition(e.touches[0].clientX);
+  }, { passive: true });
+}
+
+// 4. Interactive Interior Cost Estimator
+function initCostEstimator() {
+  const bhkButtons = document.querySelectorAll('.bhk-choice');
+  const tierRadios = document.querySelectorAll('input[name="tier"]');
+  const addonCheckboxes = document.querySelectorAll('.addon-check');
+  const totalDisplay = document.getElementById('estimatedCostDisplay');
+  const timelineDisplay = document.getElementById('estimatedTimelineDisplay');
+  const sqftDisplay = document.getElementById('estimatedSqftDisplay');
+  const whatsappQuoteBtn = document.getElementById('estimatorWhatsappBtn');
+
+  // Base configurations
+  const bhkSpecs = {
+    '1bhk': { sqft: 580, baseCost: 450000, days: '35 - 40 Days' },
+    '2bhk': { sqft: 920, baseCost: 780000, days: '45 - 55 Days' },
+    '3bhk': { sqft: 1350, baseCost: 1150000, days: '55 - 70 Days' },
+    'villa': { sqft: 2200, baseCost: 1950000, days: '75 - 90 Days' },
+    'office': { sqft: 1100, baseCost: 890000, days: '40 - 50 Days' }
+  };
+
+  const tierMultipliers = {
+    'essential': 1.0,
+    'premium': 1.35,
+    'luxury': 1.75
+  };
+
+  let currentBhk = '2bhk';
+  let currentTier = 'premium';
+
+  function calculateEstimate() {
+    const spec = bhkSpecs[currentBhk];
+    const multiplier = tierMultipliers[currentTier];
+    let total = spec.baseCost * multiplier;
+
+    addonCheckboxes.forEach(cb => {
+      if (cb.checked) {
+        total += parseInt(cb.value, 10);
+      }
+    });
+
+    // Formatting as Indian Currency (INR)
+    const formatted = new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency: 'INR',
+      maximumFractionDigits: 0
+    }).format(total);
+
+    if (totalDisplay) totalDisplay.textContent = formatted;
+    if (timelineDisplay) timelineDisplay.textContent = spec.days;
+    if (sqftDisplay) sqftDisplay.textContent = `${spec.sqft} sq.ft. avg.`;
+
+    if (whatsappQuoteBtn) {
+      const bhkName = currentBhk.toUpperCase();
+      const msg = encodeURIComponent(`Hi Archior Interior Design, I used your website estimator for a ${bhkName} (${currentTier} tier, approx ${formatted}). I'd like to book a free site consultation.`);
+      whatsappQuoteBtn.href = `https://wa.me/919619053879?text=${msg}`;
+    }
+  }
+
+  bhkButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      bhkButtons.forEach(b => {
+        b.classList.remove('bg-[#27382B]', 'text-white');
+        b.classList.add('bg-white', 'text-stone-700', 'border-stone-200');
+      });
+      btn.classList.add('bg-[#27382B]', 'text-white');
+      btn.classList.remove('bg-white', 'text-stone-700', 'border-stone-200');
+
+      currentBhk = btn.dataset.bhk;
+      calculateEstimate();
+    });
+  });
+
+  tierRadios.forEach(radio => {
+    radio.addEventListener('change', (e) => {
+      currentTier = e.target.value;
+      calculateEstimate();
+    });
+  });
+
+  addonCheckboxes.forEach(cb => {
+    cb.addEventListener('change', calculateEstimate);
+  });
+
+  calculateEstimate();
+}
+
+// 5. Consultation Modal & Lead Handling
+function initConsultationModal() {
+  const modal = document.getElementById('consultationModal');
+  const openButtons = document.querySelectorAll('.open-consultation-btn');
+  const closeBtn = document.getElementById('closeModalBtn');
+  const form = document.getElementById('consultationForm');
+
+  function openModal(defaultService = '') {
+    if (modal) {
+      modal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+      if (defaultService) {
+        const select = modal.querySelector('select[name="service"]');
+        if (select) select.value = defaultService;
+      }
+    }
+  }
+
+  function closeModal() {
+    if (modal) {
+      modal.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+  }
+
+  openButtons.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const service = btn.dataset.service || '';
+      openModal(service);
+    });
+  });
+
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+
+  if (modal) {
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal && modal.classList.contains('active')) {
+      closeModal();
+    }
+  });
+
+  if (form) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = form.querySelector('[name="name"]').value;
+      const phone = form.querySelector('[name="phone"]').value;
+      const spaceType = form.querySelector('[name="space_type"]').value;
+      const notes = form.querySelector('[name="notes"]').value;
+
+      closeModal();
+      showToast(`Thank you, ${name}! Your consultation request for ${spaceType} has been received. Our principal designer will call you at ${phone}.`);
+      form.reset();
+
+      // Also trigger optional WhatsApp follow-up
+      setTimeout(() => {
+        const prefill = encodeURIComponent(`Hi Archior Interior, I just booked a consultation via your website. Name: ${name}, Phone: ${phone}, Space: ${spaceType}, Note: ${notes}`);
+        window.open(`https://wa.me/919619053879?text=${prefill}`, '_blank');
+      }, 1000);
+    });
+  }
+}
+
+// 6. Reviews Carousel
+function initReviewsCarousel() {
+  const container = document.getElementById('reviewsContainer');
+  const prevBtn = document.getElementById('prevReviewBtn');
+  const nextBtn = document.getElementById('nextReviewBtn');
+
+  if (!container || !prevBtn || !nextBtn) return;
+
+  const scrollAmount = 360;
+
+  nextBtn.addEventListener('click', () => {
+    container.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+  });
+
+  prevBtn.addEventListener('click', () => {
+    container.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
+  });
+}
+
+// 6b. Turnkey Showcase Gallery Slider
+function initTurnkeyGallery() {
+  const prevBtn = document.getElementById('turnkeyPrevBtn');
+  const nextBtn = document.getElementById('turnkeyNextBtn');
+  const imgElement = document.getElementById('turnkeyMainPhoto');
+  if (!prevBtn || !nextBtn || !imgElement) return;
+
+  const slides = [
+    {
+      img: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1600&q=80',
+      label: 'Curated Living Suite · Taloja Panchanand'
+    },
+    {
+      img: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=80',
+      label: 'Designer Modular Kitchen & Lighting · Panvel'
+    },
+    {
+      img: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1600&q=80',
+      label: 'Luxury Master Bedroom Suite & Civil Paneling · Navi Mumbai'
+    }
+  ];
+
+  let currentIndex = 0;
+
+  function updateSlide(idx) {
+    imgElement.style.opacity = '0.3';
+    setTimeout(() => {
+      imgElement.src = slides[idx].img;
+      const labelBadge = imgElement.parentElement.querySelector('.absolute.bottom-4 span');
+      if (labelBadge) labelBadge.textContent = slides[idx].label;
+      imgElement.style.opacity = '1';
+    }, 200);
+  }
+
+  prevBtn.addEventListener('click', () => {
+    currentIndex = (currentIndex - 1 + slides.length) % slides.length;
+    updateSlide(currentIndex);
+  });
+
+  nextBtn.addEventListener('click', () => {
+    currentIndex = (currentIndex + 1) % slides.length;
+    updateSlide(currentIndex);
+  });
+}
+
+// 7. Quick Booking Form (Bottom Banner)
+function initQuickBookingForm() {
+  const form = document.getElementById('quickBookingForm');
+  if (!form) return;
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const contactInput = form.querySelector('input[type="text"], input[type="tel"]').value;
+    if (contactInput.trim().length > 5) {
+      showToast(`Thank you! We have registered ${contactInput}. We will send your free 3D design catalog immediately.`);
+      form.reset();
+    } else {
+      showToast('Please provide a valid phone number or email.');
+    }
+  });
+}
+
+// 8. Toast Notification Utility
+function showToast(message) {
+  let toast = document.getElementById('toastNotification');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'toastNotification';
+    toast.className = 'toast-notification';
+    document.body.appendChild(toast);
+  }
+
+  toast.innerHTML = `
+    <svg class="w-6 h-6 text-[#C29B53] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+    </svg>
+    <span class="text-sm font-medium leading-snug">${message}</span>
+  `;
+
+  toast.classList.add('show');
+  setTimeout(() => {
+    toast.classList.remove('show');
+  }, 5000);
+}
+
+// 9. Smooth Scroll Helpers
+function initSmoothScroll() {
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+      const targetId = this.getAttribute('href');
+      if (targetId === '#' || targetId === '') return;
+      const target = document.querySelector(targetId);
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start'
+        });
+      }
+    });
+  });
+}
+
+// 10. Scroll Mask Reveal Animation (Hero Section & Architectural Portal)
+function initScrollMaskReveal() {
+  const heroContainer = document.getElementById('heroMaskContainer');
+  const heroImg = document.getElementById('heroMainImage');
+  const heroArch = document.getElementById('heroArchVignette');
+  const heroCard = document.getElementById('heroFloatingCard');
+  
+  const portalWrapper = document.getElementById('archPortalWrapper');
+  const portalImg = document.getElementById('archPortalImage');
+  const portalSection = document.getElementById('scrollMaskSection');
+
+  // Trigger initial smooth entrance animation for Hero Image
+  if (heroContainer) {
+    heroContainer.classList.add('hero-animate-in');
+  }
+
+  let ticking = false;
+
+  function onScroll() {
+    const scrollY = window.pageYOffset || document.documentElement.scrollTop;
+
+    // A. Hero Section Scroll Mask Reveal & Parallax Depth (first 0 - 800px)
+    if (heroContainer && scrollY < 900) {
+      const heroProgress = Math.min(scrollY / 600, 1);
+      
+      // Dynamic corner radius & subtle mask breathing
+      const topRadius = Math.round(32 + heroProgress * 40); // 32px -> 72px arch top
+      const clipInset = (heroProgress * 1.5).toFixed(1); // 0% -> 1.5%
+      heroContainer.style.clipPath = `inset(${clipInset}% ${clipInset}% round ${topRadius}px 32px 32px 32px)`;
+      
+      if (heroImg) {
+        // Subtle parallax drift & scale
+        heroImg.style.transform = `translateY(${scrollY * 0.12}px) scale(${1 + heroProgress * 0.04})`;
+      }
+      if (heroArch) {
+        // Floating arch overlay drifts with opposing parallax
+        heroArch.style.transform = `translateY(${scrollY * -0.15}px)`;
+      }
+      if (heroCard) {
+        // Floating project preview pill drifts smoothly
+        heroCard.style.transform = `translateY(${scrollY * -0.08}px)`;
+      }
+    }
+
+    // B. Architectural Portal On-Scroll Mask Expansion Section
+    if (portalSection && portalWrapper) {
+      const rect = portalSection.getBoundingClientRect();
+      const windowHeight = window.innerHeight;
+
+      // When the portal section enters viewport
+      if (rect.top < windowHeight && rect.bottom > 0) {
+        const totalDistance = windowHeight + rect.height;
+        const currentDistance = windowHeight - rect.top;
+        const rawProgress = Math.min(Math.max(currentDistance / (totalDistance * 0.7), 0), 1);
+
+        // Smooth cubic ease-out calculation for organic architectural movement
+        const easeProgress = 1 - Math.pow(1 - rawProgress, 2.2);
+
+        // Responsive base width: 72% -> 100% full bleed
+        const isMobile = window.innerWidth < 768;
+        const startWidth = isMobile ? 90 : 72;
+        const currentWidth = (startWidth + (100 - startWidth) * easeProgress).toFixed(1);
+
+        // Radius: Arched curve down to 0px
+        const startRadius = isMobile ? 120 : 260;
+        const currentRadius = Math.round(startRadius * (1 - easeProgress));
+        const bottomRadius = Math.round(32 * (1 - easeProgress * 0.8));
+
+        portalWrapper.style.width = `${currentWidth}%`;
+        portalWrapper.style.borderRadius = `${currentRadius}px ${currentRadius}px ${bottomRadius}px ${bottomRadius}px`;
+        portalWrapper.style.clipPath = `inset(0% 0% 0% 0% round ${currentRadius}px ${currentRadius}px ${bottomRadius}px ${bottomRadius}px)`;
+
+        if (portalImg) {
+          // Scale down from 1.18 to 1.02 as the portal expands outwards
+          const currentScale = (1.18 - (0.15 * easeProgress)).toFixed(3);
+          portalImg.style.transform = `scale(${currentScale}) translateY(${(1 - easeProgress) * -12}px)`;
+        }
+      }
+    }
+
+    ticking = false;
+  }
+
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      window.requestAnimationFrame(onScroll);
+      ticking = true;
+    }
+  }, { passive: true });
+
+  // Initial trigger
+  onScroll();
+}
+
+// 11. Global Editorial Text Reveal Animations on Scroll
+function initTextAnimations() {
+  // A. Dedicated Entrance Stagger for Hero Section Text
+  const heroTextContainer = document.querySelector('#home .lg\\:col-span-5');
+  if (heroTextContainer) {
+    const heroDirectChildren = heroTextContainer.children;
+    for (let i = 0; i < heroDirectChildren.length; i++) {
+      heroDirectChildren[i].classList.add(`hero-fade-in-${Math.min(i + 1, 5)}`);
+    }
+  }
+
+  // B. Universal Scroll-Triggered Text Reveal for All Sections
+  const sections = document.querySelectorAll('main section, footer');
+
+  const observerOptions = {
+    threshold: 0.12,
+    rootMargin: '0px 0px -40px 0px'
+  };
+
+  const textObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, observerOptions);
+
+  sections.forEach(section => {
+    // Skip hero left column since it already has entrance animation
+    const textElements = section.querySelectorAll('h2, h3, h4, p, .pill-badge, .room-card-badge, .arch-card, .bhk-choice');
+
+    let delayIndex = 0;
+    textElements.forEach(el => {
+      // Do not re-animate hero left text
+      if (el.closest('#home .lg\\:col-span-5')) return;
+
+      el.classList.add('reveal-text');
+
+      // Stagger delays within the same section block
+      const delay = (delayIndex % 5) * 80;
+      if (delay > 0) {
+        el.style.transitionDelay = `${delay}ms`;
+      }
+      delayIndex++;
+
+      textObserver.observe(el);
+    });
+  });
+}
+
+// 12. Scroll-Triggered Premium Image Reveal Animations
+function initScrollImageAnimations() {
+  const imageElements = document.querySelectorAll(
+    '.reveal-img-fade-up, .reveal-img-zoom, .reveal-img-clip-up, .reveal-img-clip-right, .reveal-img-slide-left, .reveal-img-slide-right, .room-card'
+  );
+
+  if (!imageElements.length) return;
+
+  const observerOptions = {
+    threshold: 0.12,
+    rootMargin: '0px 0px -40px 0px'
+  };
+
+  const imageObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        // Trigger the cinematic unmasking / reveal
+        entry.target.classList.add('is-revealed');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, observerOptions);
+
+  imageElements.forEach(el => {
+    imageObserver.observe(el);
+  });
+}
