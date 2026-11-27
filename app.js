@@ -569,14 +569,13 @@ function initScrollImageAnimations() {
   if (!imageElements.length) return;
 
   const observerOptions = {
-    threshold: 0.12,
-    rootMargin: '0px 0px -40px 0px'
+    threshold: 0.05,
+    rootMargin: '60px 0px 60px 0px'
   };
 
   const imageObserver = new IntersectionObserver((entries, observer) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
-        // Trigger the cinematic unmasking / reveal
         entry.target.classList.add('is-revealed');
         observer.unobserve(entry.target);
       }
@@ -584,6 +583,17 @@ function initScrollImageAnimations() {
   }, observerOptions);
 
   imageElements.forEach(el => {
-    imageObserver.observe(el);
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight + 80 && rect.bottom > -80) {
+      el.classList.add('is-revealed');
+    } else {
+      imageObserver.observe(el);
+    }
   });
+
+  // Failsafe: Ensure all images are gracefully revealed within 500ms
+  // so no visitor ever sees a blank card or missing photo
+  setTimeout(() => {
+    imageElements.forEach(el => el.classList.add('is-revealed'));
+  }, 500);
 }

@@ -428,6 +428,23 @@ img {
   border-top-right-radius: 180px;
 }
 
+/* Room card base & image visibility */
+.room-card {
+  position: relative;
+  height: 380px;
+  border-radius: 24px;
+  overflow: hidden;
+  background-color: #E7E2D8;
+  display: block;
+}
+
+.room-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
 /* Room card overlay text */
 .room-card-badge {
   background: rgba(255, 255, 255, 0.92);
@@ -510,33 +527,30 @@ img {
 
 /* 3. Clip-Path Image Reveal (Bottom to Top) */
 .reveal-img-clip-up {
-  clip-path: inset(100% 0% 0% 0% round 24px);
-  opacity: 0.15;
-  transform: translateY(20px);
-  transition: clip-path 1.15s cubic-bezier(0.16, 1, 0.3, 1), 
-              transform 1.15s cubic-bezier(0.16, 1, 0.3, 1),
-              opacity 0.8s ease-out;
-  will-change: clip-path, transform, opacity;
+  opacity: 0;
+  transform: translateY(28px) scale(0.97);
+  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), 
+              transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
 }
 
 .reveal-img-clip-up.is-revealed {
-  clip-path: inset(0% 0% 0% 0% round 24px);
-  transform: translateY(0);
   opacity: 1;
+  transform: translateY(0) scale(1);
 }
 
 /* 4. Clip-Path Image Reveal (Left to Right) */
 .reveal-img-clip-right {
-  clip-path: inset(0% 100% 0% 0% round 24px);
-  opacity: 0.2;
-  transition: clip-path 1.2s cubic-bezier(0.16, 1, 0.3, 1), 
-              opacity 0.85s ease-out;
-  will-change: clip-path, opacity;
+  opacity: 0;
+  transform: translateX(-30px);
+  transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), 
+              transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
 }
 
 .reveal-img-clip-right.is-revealed {
-  clip-path: inset(0% 0% 0% 0% round 24px);
   opacity: 1;
+  transform: translateX(0);
 }
 
 /* 5. Slide-In from Left / Right */
