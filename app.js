@@ -58,17 +58,17 @@ function initSwatchSelector() {
     olive: {
       name: 'Forest Olive Velvet',
       desc: 'Deep olive green velvet upholstery with hand-turned teakwood frame and acoustic foam cushioning.',
-      img: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=800&q=78'
+      img: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=700&fm=webp&q=75'
     },
     sand: {
       name: 'Sandstone Bouclé',
       desc: 'Warm organic bouclé textured fabric with white oak base, bringing subtle Mediterranean warmth to modern spaces.',
-      img: 'https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=800&q=78'
+      img: 'https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=700&fm=webp&q=75'
     },
     charcoal: {
       name: 'Espresso Walnut Leather',
       desc: 'Supple full-grain Italian leather paired with charred walnut legs for an authoritative executive or study aesthetic.',
-      img: 'https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?auto=format&fit=crop&w=800&q=78'
+      img: 'https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?auto=format&fit=crop&w=700&fm=webp&q=75'
     }
   };
 
@@ -339,15 +339,15 @@ function initTurnkeyGallery() {
 
   const slides = [
     {
-      img: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1000&q=78',
+      img: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=900&fm=webp&q=75',
       label: 'Curated Living Suite · Taloja Panchanand'
     },
     {
-      img: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=78',
+      img: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&fm=webp&q=75',
       label: 'Designer Modular Kitchen & Lighting · Panvel'
     },
     {
-      img: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=78',
+      img: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&fm=webp&q=75',
       label: 'Luxury Master Bedroom Suite & Civil Paneling · Navi Mumbai'
     }
   ];
