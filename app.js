@@ -1,6 +1,9 @@
 // Archior Interior Design - Interactive Application Logic
 
 document.addEventListener('DOMContentLoaded', () => {
+  if (window.lucide) {
+    window.lucide.createIcons();
+  }
   initMobileMenu();
   initSwatchSelector();
   initBeforeAfterSlider();
@@ -55,24 +58,28 @@ function initSwatchSelector() {
     olive: {
       name: 'Forest Olive Velvet',
       desc: 'Deep olive green velvet upholstery with hand-turned teakwood frame and acoustic foam cushioning.',
-      img: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1000&q=80'
+      img: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=800&q=78'
     },
     sand: {
       name: 'Sandstone Bouclé',
       desc: 'Warm organic bouclé textured fabric with white oak base, bringing subtle Mediterranean warmth to modern spaces.',
-      img: 'https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=1000&q=80'
+      img: 'https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=800&q=78'
     },
     charcoal: {
       name: 'Espresso Walnut Leather',
       desc: 'Supple full-grain Italian leather paired with charred walnut legs for an authoritative executive or study aesthetic.',
-      img: 'https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?auto=format&fit=crop&w=1000&q=80'
+      img: 'https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?auto=format&fit=crop&w=800&q=78'
     }
   };
 
   swatches.forEach(btn => {
     btn.addEventListener('click', () => {
-      swatches.forEach(s => s.classList.remove('active', 'ring-2', 'ring-offset-2', 'ring-[#27382B]'));
+      swatches.forEach(s => {
+        s.classList.remove('active', 'ring-2', 'ring-offset-2', 'ring-[#27382B]');
+        s.setAttribute('aria-pressed', 'false');
+      });
       btn.classList.add('active', 'ring-2', 'ring-offset-2', 'ring-[#27382B]');
+      btn.setAttribute('aria-pressed', 'true');
 
       const key = btn.dataset.swatch;
       if (swatchData[key]) {
@@ -98,10 +105,15 @@ function initBeforeAfterSlider() {
   const beforeImage = slider.querySelector('.before-image');
   const handle = slider.querySelector('.slider-handle');
   let isDragging = false;
+  let sliderRect = null;
+
+  function updateSliderRect() {
+    sliderRect = slider.getBoundingClientRect();
+  }
 
   function setSliderPosition(x) {
-    const rect = slider.getBoundingClientRect();
-    let pos = ((x - rect.left) / rect.width) * 100;
+    if (!sliderRect) updateSliderRect();
+    let pos = ((x - sliderRect.left) / sliderRect.width) * 100;
     if (pos < 0) pos = 0;
     if (pos > 100) pos = 100;
 
@@ -109,9 +121,14 @@ function initBeforeAfterSlider() {
     handle.style.left = `${pos}%`;
   }
 
+  window.addEventListener('resize', () => {
+    sliderRect = null;
+  }, { passive: true });
+
   // Mouse Events
   slider.addEventListener('mousedown', (e) => {
     isDragging = true;
+    updateSliderRect();
     setSliderPosition(e.clientX);
   });
 
@@ -127,6 +144,7 @@ function initBeforeAfterSlider() {
   // Touch Events for Mobile
   slider.addEventListener('touchstart', (e) => {
     isDragging = true;
+    updateSliderRect();
     setSliderPosition(e.touches[0].clientX);
   }, { passive: true });
 
@@ -321,15 +339,15 @@ function initTurnkeyGallery() {
 
   const slides = [
     {
-      img: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1600&q=80',
+      img: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1000&q=78',
       label: 'Curated Living Suite · Taloja Panchanand'
     },
     {
-      img: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=80',
+      img: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=78',
       label: 'Designer Modular Kitchen & Lighting · Panvel'
     },
     {
-      img: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1600&q=80',
+      img: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=78',
       label: 'Luxury Master Bedroom Suite & Civil Paneling · Navi Mumbai'
     }
   ];
@@ -432,10 +450,20 @@ function initScrollMaskReveal() {
   }
 
   let ticking = false;
+  let windowWidth = window.innerWidth;
+  let windowHeight = window.innerHeight;
+
+  window.addEventListener('resize', () => {
+    windowWidth = window.innerWidth;
+    windowHeight = window.innerHeight;
+  }, { passive: true });
 
   function onScroll() {
+    // 1. Batch all DOM reads BEFORE any style writes to prevent forced reflow
     const scrollY = window.pageYOffset || document.documentElement.scrollTop;
+    const portalRect = (portalSection && portalWrapper) ? portalSection.getBoundingClientRect() : null;
 
+    // 2. Batch all DOM writes
     // A. Hero Section Scroll Mask Reveal & Parallax Depth (first 0 - 800px)
     if (heroContainer && scrollY < 900) {
       const heroProgress = Math.min(scrollY / 600, 1);
@@ -460,21 +488,18 @@ function initScrollMaskReveal() {
     }
 
     // B. Architectural Portal On-Scroll Mask Expansion Section
-    if (portalSection && portalWrapper) {
-      const rect = portalSection.getBoundingClientRect();
-      const windowHeight = window.innerHeight;
-
+    if (portalRect && portalWrapper) {
       // When the portal section enters viewport
-      if (rect.top < windowHeight && rect.bottom > 0) {
-        const totalDistance = windowHeight + rect.height;
-        const currentDistance = windowHeight - rect.top;
+      if (portalRect.top < windowHeight && portalRect.bottom > 0) {
+        const totalDistance = windowHeight + portalRect.height;
+        const currentDistance = windowHeight - portalRect.top;
         const rawProgress = Math.min(Math.max(currentDistance / (totalDistance * 0.7), 0), 1);
 
         // Smooth cubic ease-out calculation for organic architectural movement
         const easeProgress = 1 - Math.pow(1 - rawProgress, 2.2);
 
         // Responsive base width: 72% -> 100% full bleed
-        const isMobile = window.innerWidth < 768;
+        const isMobile = windowWidth < 768;
         const startWidth = isMobile ? 90 : 72;
         const currentWidth = (startWidth + (100 - startWidth) * easeProgress).toFixed(1);
 
@@ -505,8 +530,8 @@ function initScrollMaskReveal() {
     }
   }, { passive: true });
 
-  // Initial trigger
-  onScroll();
+  // Initial trigger deferred to next animation frame
+  window.requestAnimationFrame(onScroll);
 }
 
 // 11. Global Editorial Text Reveal Animations on Scroll
@@ -583,12 +608,7 @@ function initScrollImageAnimations() {
   }, observerOptions);
 
   imageElements.forEach(el => {
-    const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight + 80 && rect.bottom > -80) {
-      el.classList.add('is-revealed');
-    } else {
-      imageObserver.observe(el);
-    }
+    imageObserver.observe(el);
   });
 
   // Failsafe: Ensure all images are gracefully revealed within 500ms

@@ -12,41 +12,28 @@
   <meta property="og:description" content="Explore the perfect one-stop solution for all your interior and exterior design needs. 4.9★ rated on Google with 69+ reviews.">
   <meta property="og:type" content="website">
 
-  <!-- Tailwind CSS via CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            brand: {
-              cream: '#FAF7F2',
-              surface: '#FFFFFF',
-              sand: '#F4EFEA',
-              tertiary: '#EBE5DC',
-              olive: '#27382B',
-              oliveDark: '#1E2B21',
-              oliveLight: '#344839',
-              gold: '#C29B53',
-              border: '#E8E2D8',
-              charcoal: '#18181B'
-            }
-          },
-          fontFamily: {
-            serif: ['Cormorant Garamond', 'serif'],
-            display: ['Italiana', 'serif'],
-            sans: ['Plus Jakarta Sans', 'sans-serif']
-          }
-        }
-      }
-    }
-  </script>
+  <!-- Preconnect to Font & Image Origins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
 
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Preload LCP Hero Image -->
+  <link rel="preload" as="image" href="hero-clean-bg.webp" fetchpriority="high">
+
+  <!-- Non-blocking Google Fonts -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Italiana&display=swap" media="print" onload="this.media='all'">
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Italiana&display=swap">
+  </noscript>
+
+  <!-- Compiled & Purged Tailwind CSS -->
+  <link rel="stylesheet" href="tailwind.min.css">
 
   <!-- Custom Stylesheet -->
   <link rel="stylesheet" href="styles.css">
+
+  <!-- Deferred Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest" defer></script>
 
   <!-- Schema.org Structured Data for LocalBusiness & InteriorDesigner -->
   <script type="application/ld+json">
@@ -165,8 +152,8 @@
         <div class="flex items-center gap-2">
           <span class="font-serif text-xl font-bold tracking-wider text-stone-900">ARCHIOR</span>
         </div>
-        <button id="closeMobileMenuBtn" class="p-2 text-stone-500 hover:text-black">
-          <i data-lucide="x" class="w-5 h-5"></i>
+        <button id="closeMobileMenuBtn" class="p-2 text-stone-600 hover:text-black" aria-label="Close navigation menu">
+          <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
         </button>
       </div>
       <div class="py-6 flex flex-col gap-4 text-base font-medium text-stone-800">
@@ -201,7 +188,7 @@
             
             <!-- Eyebrow: ✦ EXPLORE BY SPACE -->
             <div class="flex items-center gap-2 mb-4 sm:mb-5">
-              <span class="text-stone-500 text-xs">✦</span>
+              <span class="text-stone-600 text-xs">✦</span>
               <span class="text-xs uppercase tracking-[0.25em] text-stone-700 font-semibold">Explore by space</span>
             </div>
 
@@ -261,7 +248,11 @@
             <div id="heroMaskContainer" class="hero-mask-reveal relative w-full h-[360px] sm:h-[460px] lg:h-[520px] xl:h-[560px] overflow-hidden rounded-3xl shadow-xl bg-stone-100 border border-stone-200/60 group">
               <img 
                 id="heroMainImage"
-                src="hero-clean-bg.jpg" 
+                src="hero-clean-bg.webp" 
+                width="1024"
+                height="576"
+                fetchpriority="high"
+                decoding="async"
                 alt="Archior Interior Living Room Design with Illuminated Arch Niche, Olive Lounge Chair and Modular Sofa"
                 class="w-full h-full object-cover object-right will-change-transform"
               />
@@ -286,7 +277,7 @@
         <h2 class="text-3xl sm:text-4xl lg:text-5xl font-serif text-brand-charcoal font-medium">
           Step into crafted spaces
         </h2>
-        <p class="text-stone-500 text-xs sm:text-sm mt-2 max-w-md mx-auto font-light">
+        <p class="text-stone-600 text-xs sm:text-sm mt-2 max-w-md mx-auto font-light">
           Scroll down to unmask the architectural portal and experience the room in panoramic scale.
         </p>
       </div>
@@ -296,7 +287,11 @@
         <div id="archPortalWrapper" class="arch-portal-wrapper relative mx-auto overflow-hidden shadow-2xl">
           <img 
             id="archPortalImage"
-            src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=2000&q=85" 
+            src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1400&q=78" 
+            width="1400"
+            height="788"
+            loading="lazy"
+            decoding="async"
             alt="Panoramic Archior Luxury Penthouse" 
             class="w-full h-[380px] sm:h-[500px] lg:h-[600px] object-cover"
           />
@@ -330,7 +325,7 @@
             </div>
             <div>
               <h4 class="text-xs sm:text-sm font-semibold text-stone-900">Premium Materials</h4>
-              <p class="text-[11px] sm:text-xs text-stone-500">Sourced with care & warranty</p>
+              <p class="text-[11px] sm:text-xs text-stone-600">Sourced with care & warranty</p>
             </div>
           </div>
 
@@ -340,7 +335,7 @@
             </div>
             <div>
               <h4 class="text-xs sm:text-sm font-semibold text-stone-900">Expert Craftsmanship</h4>
-              <p class="text-[11px] sm:text-xs text-stone-500">Made to last & engineered</p>
+              <p class="text-[11px] sm:text-xs text-stone-600">Made to last & engineered</p>
             </div>
           </div>
 
@@ -350,7 +345,7 @@
             </div>
             <div>
               <h4 class="text-xs sm:text-sm font-semibold text-stone-900">3D Immersive Previews</h4>
-              <p class="text-[11px] sm:text-xs text-stone-500">Experience before execution</p>
+              <p class="text-[11px] sm:text-xs text-stone-600">Experience before execution</p>
             </div>
           </div>
 
@@ -360,7 +355,7 @@
             </div>
             <div>
               <h4 class="text-xs sm:text-sm font-semibold text-stone-900">Turnkey Peace of Mind</h4>
-              <p class="text-[11px] sm:text-xs text-stone-500">Concept to seamless handover</p>
+              <p class="text-[11px] sm:text-xs text-stone-600">Concept to seamless handover</p>
             </div>
           </div>
 
@@ -395,10 +390,13 @@
           <!-- Room Card 1: Living Room -->
           <div class="room-card group relative h-[380px] rounded-3xl overflow-hidden bg-stone-200 cursor-pointer shadow-sm hover:shadow-xl transition-all">
             <img 
-              src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=800&q=80" 
+              src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=600&q=78" 
+              width="600"
+              height="750"
               alt="Living Room Interior Archior" 
               class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
               loading="lazy"
+              decoding="async"
             />
             <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent"></div>
             <div class="absolute bottom-5 inset-x-5">
@@ -414,10 +412,13 @@
           <!-- Room Card 2: Bedroom -->
           <div class="room-card group relative h-[380px] rounded-3xl overflow-hidden bg-stone-200 cursor-pointer shadow-sm hover:shadow-xl transition-all">
             <img 
-              src="https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=800&q=80" 
+              src="https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=600&q=78" 
+              width="600"
+              height="750"
               alt="Master Bedroom Interior Archior" 
               class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
               loading="lazy"
+              decoding="async"
             />
             <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent"></div>
             <div class="absolute bottom-5 inset-x-5">
@@ -433,10 +434,13 @@
           <!-- Room Card 3: Dining Room -->
           <div class="room-card group relative h-[380px] rounded-3xl overflow-hidden bg-stone-200 cursor-pointer shadow-sm hover:shadow-xl transition-all">
             <img 
-              src="https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=800&q=80" 
+              src="https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=600&q=78" 
+              width="600"
+              height="750"
               alt="Dining Room Interior Archior" 
               class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
               loading="lazy"
+              decoding="async"
             />
             <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent"></div>
             <div class="absolute bottom-5 inset-x-5">
@@ -452,10 +456,13 @@
           <!-- Room Card 4: Home Office / Commercial -->
           <div class="room-card group relative h-[380px] rounded-3xl overflow-hidden bg-stone-200 cursor-pointer shadow-sm hover:shadow-xl transition-all">
             <img 
-              src="https://images.unsplash.com/photo-1585412727339-54e4bae3bbf9?auto=format&fit=crop&w=800&q=80" 
+              src="https://images.unsplash.com/photo-1585412727339-54e4bae3bbf9?auto=format&fit=crop&w=600&q=78" 
+              width="600"
+              height="750"
               alt="Home Office and Studio Archior" 
               class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
               loading="lazy"
+              decoding="async"
             />
             <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent"></div>
             <div class="absolute bottom-5 inset-x-5">
@@ -523,7 +530,11 @@
                 <div class="md:col-span-6 reveal-img-zoom bg-brand-sand/50 rounded-2xl p-4 flex items-center justify-center h-72 sm:h-80 overflow-hidden">
                   <img 
                     id="showcaseProductImg"
-                    src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1000&q=80" 
+                    src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=800&q=78" 
+                    width="800"
+                    height="800"
+                    loading="lazy"
+                    decoding="async"
                     alt="Archior Signature Lounge Chair" 
                     class="max-h-full max-w-full object-contain transition-opacity duration-300 drop-shadow-lg"
                   />
@@ -533,7 +544,7 @@
                 <div class="md:col-span-6 flex flex-col justify-between h-full py-2">
                   <div>
                     <div class="flex items-center justify-between mb-1">
-                      <span class="text-xs uppercase font-bold tracking-wider text-brand-gold">Bespoke Collection</span>
+                      <span class="text-xs uppercase font-bold tracking-wider text-[#8A6623]">Bespoke Collection</span>
                       <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800">Custom Built</span>
                     </div>
                     <h3 class="font-serif text-2xl font-bold text-stone-900 mb-2">Liora Signature Lounge</h3>
@@ -543,14 +554,14 @@
 
                     <!-- Swatches Palette -->
                     <div class="mb-6">
-                      <div class="flex items-center justify-between text-xs text-stone-500 mb-2">
+                      <div class="flex items-center justify-between text-xs text-stone-600 mb-2">
                         <span>Select Finish:</span>
                         <span id="selectedSwatchName" class="font-semibold text-stone-800">Forest Olive Velvet</span>
                       </div>
                       <div class="flex items-center gap-3">
-                        <button class="swatch-btn active w-7 h-7 rounded-full bg-[#374738] ring-2 ring-offset-2 ring-[#27382B] transition" data-swatch="olive" title="Forest Olive Velvet"></button>
-                        <button class="swatch-btn w-7 h-7 rounded-full bg-[#D8CEBE] border border-stone-300 transition" data-swatch="sand" title="Sandstone Bouclé"></button>
-                        <button class="swatch-btn w-7 h-7 rounded-full bg-[#38312E] border border-stone-400 transition" data-swatch="charcoal" title="Espresso Walnut Leather"></button>
+                        <button type="button" class="swatch-btn active w-7 h-7 rounded-full bg-[#374738] ring-2 ring-offset-2 ring-[#27382B] transition" data-swatch="olive" title="Forest Olive Velvet" aria-label="Select Forest Olive Velvet finish" aria-pressed="true"></button>
+                        <button type="button" class="swatch-btn w-7 h-7 rounded-full bg-[#D8CEBE] border border-stone-300 transition" data-swatch="sand" title="Sandstone Bouclé" aria-label="Select Sandstone Bouclé finish" aria-pressed="false"></button>
+                        <button type="button" class="swatch-btn w-7 h-7 rounded-full bg-[#38312E] border border-stone-400 transition" data-swatch="charcoal" title="Espresso Walnut Leather" aria-label="Select Espresso Walnut Leather finish" aria-pressed="false"></button>
                       </div>
                     </div>
                   </div>
@@ -628,7 +639,11 @@
               <div class="relative rounded-2xl overflow-hidden shadow-2xl border border-white/10 group reveal-img-clip-right">
                 <img 
                   id="turnkeyMainPhoto"
-                  src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1600&q=80" 
+                  src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1000&q=78" 
+                  width="1000"
+                  height="667"
+                  loading="lazy"
+                  decoding="async"
                   alt="Modular Sofa and Complete Interior Setup by Archior" 
                   class="w-full h-72 sm:h-96 object-cover"
                 />
@@ -670,7 +685,7 @@
           <h2 class="text-3xl sm:text-4xl lg:text-5xl font-serif text-brand-charcoal font-medium">
             Interiors with purpose
           </h2>
-          <p class="text-stone-500 text-sm mt-3">
+          <p class="text-stone-600 text-sm mt-3">
             Holistic design expertise that transforms living & working environments across Panvel, Taloja, and Navi Mumbai.
           </p>
         </div>
@@ -683,7 +698,7 @@
               <i data-lucide="compass" class="w-6 h-6 text-brand-olive"></i>
             </div>
             <h3 class="font-serif text-xl font-semibold text-stone-900 mb-2">Timeless Design</h3>
-            <p class="text-xs sm:text-sm text-stone-500 leading-relaxed font-light">
+            <p class="text-xs sm:text-sm text-stone-600 leading-relaxed font-light">
               Elegant styles and balanced proportions that never go out of fashion and mature gracefully over time.
             </p>
           </div>
@@ -694,7 +709,7 @@
               <i data-lucide="shield-check" class="w-6 h-6 text-brand-olive"></i>
             </div>
             <h3 class="font-serif text-xl font-semibold text-stone-900 mb-2">Built to Last</h3>
-            <p class="text-xs sm:text-sm text-stone-500 leading-relaxed font-light">
+            <p class="text-xs sm:text-sm text-stone-600 leading-relaxed font-light">
               Durable materials, branded hardware, and rigorous civil engineering you can rely upon for decades.
             </p>
           </div>
@@ -705,7 +720,7 @@
               <i data-lucide="volume-2" class="w-6 h-6 text-brand-olive"></i>
             </div>
             <h3 class="font-serif text-xl font-semibold text-stone-900 mb-2">Acoustic & Eco Comfort</h3>
-            <p class="text-xs sm:text-sm text-stone-500 leading-relaxed font-light">
+            <p class="text-xs sm:text-sm text-stone-600 leading-relaxed font-light">
               Specialized acoustic wall dampening and sustainable materials designed for serene, echo-free living.
             </p>
           </div>
@@ -716,7 +731,7 @@
               <i data-lucide="sparkles" class="w-6 h-6 text-brand-olive"></i>
             </div>
             <h3 class="font-serif text-xl font-semibold text-stone-900 mb-2">Made for You</h3>
-            <p class="text-xs sm:text-sm text-stone-500 leading-relaxed font-light">
+            <p class="text-xs sm:text-sm text-stone-600 leading-relaxed font-light">
               Personalized layout optimization, storage tailoring, and finishes calibrated precisely to your lifestyle.
             </p>
           </div>
@@ -765,7 +780,11 @@
             <div class="ba-slider reveal-img-fade-up shadow-xl border border-brand-border" id="baComparison">
               <!-- After Image (Background) -->
               <img 
-                src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80" 
+                src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=78" 
+                width="900"
+                height="600"
+                loading="lazy"
+                decoding="async"
                 alt="After Archior Luxury Renovation"
               />
               <div class="absolute top-4 right-4 bg-black/60 text-white text-xs px-3 py-1 rounded-full backdrop-blur-sm z-10 font-medium">
@@ -775,7 +794,11 @@
               <!-- Before Image (Clipped Overlay) -->
               <div class="before-image">
                 <img 
-                  src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1200&q=80" 
+                  src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=900&q=78" 
+                  width="900"
+                  height="600"
+                  loading="lazy"
+                  decoding="async"
                   alt="Before Raw Civil Site"
                 />
                 <div class="absolute top-4 left-4 bg-black/60 text-white text-xs px-3 py-1 rounded-full backdrop-blur-sm z-10 font-medium">
@@ -790,7 +813,7 @@
                 </div>
               </div>
             </div>
-            <p class="text-center text-xs text-stone-400 mt-2 font-medium">⟵ Drag slider horizontally to compare ⟶</p>
+            <p class="text-center text-xs text-stone-600 mt-2 font-medium">⟵ Drag slider horizontally to compare ⟶</p>
           </div>
 
         </div>
@@ -810,7 +833,7 @@
           <h2 class="text-3xl sm:text-4xl font-serif text-brand-charcoal font-medium">
             Calculate your interior project estimate
           </h2>
-          <p class="text-stone-500 text-sm mt-2">
+          <p class="text-stone-600 text-sm mt-2">
             Get an instant, ballpark cost breakdown for your residential or commercial space in Panvel & Navi Mumbai.
           </p>
         </div>
@@ -847,7 +870,7 @@
                 <input type="radio" name="tier" value="essential" class="mt-1 accent-[#27382B]">
                 <div>
                   <span class="block text-sm font-semibold text-stone-900">Essential Elegance</span>
-                  <span class="text-xs text-stone-500">Quality laminate, standard hardware & modular wardrobes.</span>
+                  <span class="text-xs text-stone-600">Quality laminate, standard hardware & modular wardrobes.</span>
                 </div>
               </label>
 
@@ -858,7 +881,7 @@
                     <span class="block text-sm font-semibold text-stone-900">Luxury Contemporary</span>
                     <span class="text-[10px] bg-brand-olive text-white px-2 py-0.2 rounded-full">Popular</span>
                   </div>
-                  <span class="text-xs text-stone-500">Acrylic/PU finishes, German fittings, lighting & fluted panelling.</span>
+                  <span class="text-xs text-stone-600">Acrylic/PU finishes, German fittings, lighting & fluted panelling.</span>
                 </div>
               </label>
 
@@ -866,7 +889,7 @@
                 <input type="radio" name="tier" value="luxury" class="mt-1 accent-[#27382B]">
                 <div>
                   <span class="block text-sm font-semibold text-stone-900">Ultra Bespoke</span>
-                  <span class="text-xs text-stone-500">Italian marble, veneer, acoustic paneling & automation.</span>
+                  <span class="text-xs text-stone-600">Italian marble, veneer, acoustic paneling & automation.</span>
                 </div>
               </label>
             </div>
@@ -943,7 +966,7 @@
                 <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
               </div>
               <span class="text-sm font-bold text-stone-900">4.9 / 5.0 Rating</span>
-              <span class="text-stone-400">·</span>
+              <span class="text-stone-600">·</span>
               <a href="https://www.google.com/search?q=ARCHIOR+INTERIOR+DESIGN" target="_blank" class="text-xs text-brand-olive font-semibold hover:underline flex items-center gap-1">
                 <span>69 Google Reviews</span>
                 <i data-lucide="external-link" class="w-3 h-3"></i>
@@ -985,7 +1008,7 @@
               </div>
               <div>
                 <h4 class="text-xs font-bold text-stone-900">Dr. Rajesh Patil</h4>
-                <p class="text-[11px] text-stone-500">Panvel, Maharashtra · Verified Client</p>
+                <p class="text-[11px] text-stone-600">Panvel, Maharashtra · Verified Client</p>
               </div>
             </div>
           </div>
@@ -1010,7 +1033,7 @@
               </div>
               <div>
                 <h4 class="text-xs font-bold text-stone-900">Aniket Sharma</h4>
-                <p class="text-[11px] text-stone-500">Taloja Panchanand · Verified Client</p>
+                <p class="text-[11px] text-stone-600">Taloja Panchanand · Verified Client</p>
               </div>
             </div>
           </div>
@@ -1035,7 +1058,7 @@
               </div>
               <div>
                 <h4 class="text-xs font-bold text-stone-900">Sneha Kadam</h4>
-                <p class="text-[11px] text-stone-500">Navi Mumbai · Verified Client</p>
+                <p class="text-[11px] text-stone-600">Navi Mumbai · Verified Client</p>
               </div>
             </div>
           </div>
@@ -1060,7 +1083,7 @@
               </div>
               <div>
                 <h4 class="text-xs font-bold text-stone-900">Manish Deshmukh</h4>
-                <p class="text-[11px] text-stone-500">Kharghar, Navi Mumbai · 3 BHK</p>
+                <p class="text-[11px] text-stone-600">Kharghar, Navi Mumbai · 3 BHK</p>
               </div>
             </div>
           </div>
@@ -1106,7 +1129,11 @@
             <div class="lg:col-span-5 hidden lg:flex justify-end">
               <div class="w-80 h-44 rounded-2xl overflow-hidden shadow-lg border-2 border-white/80 reveal-img-slide-left">
                 <img 
-                  src="ceramic-vignette.jpg" 
+                  src="ceramic-vignette.webp" 
+                  width="640"
+                  height="360"
+                  loading="lazy"
+                  decoding="async"
                   alt="Archior Ceramic Vignette and Olive Branch" 
                   class="w-full h-full object-cover"
                 />
@@ -1157,7 +1184,7 @@
                   <a href="tel:+919619053879" class="mt-1 font-semibold text-stone-900 hover:text-brand-olive block text-sm">
                     +91 96190 53879 / 096190 53879
                   </a>
-                  <span class="text-[11px] text-stone-500">Available 24/7 for appointments</span>
+                  <span class="text-[11px] text-stone-600">Available 24/7 for appointments</span>
                 </div>
               </div>
 
@@ -1192,6 +1219,7 @@
             <div class="w-full h-80 sm:h-96 rounded-3xl overflow-hidden shadow-lg border border-brand-border reveal-img-fade-up">
               <iframe 
                 title="Archior Interior Design Location Map"
+                loading="lazy"
                 src="https://maps.google.com/maps?q=Skyline+Jewel+Plot+39+Sector+16+Taloja+Panchanand+Panvel+Maharashtra+410208&t=&z=15&ie=UTF8&iwloc=&output=embed" 
                 class="w-full h-full border-0" 
                 loading="lazy" 
@@ -1288,7 +1316,7 @@
       </div>
 
       <!-- Copyright -->
-      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-stone-500 gap-4">
+      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-stone-600 gap-4">
         <p>© 2026 ARCHIOR INTERIOR DESIGN. All rights reserved.</p>
         <p class="text-[11px]">Crafted with timeless elegance for the way you live.</p>
       </div>
@@ -1313,8 +1341,8 @@
   <div id="consultationModal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4">
     <div class="modal-content bg-white w-full max-w-lg rounded-3xl p-6 sm:p-8 shadow-2xl relative border border-brand-border">
       
-      <button id="closeModalBtn" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-600 transition">
-        <i data-lucide="x" class="w-4 h-4"></i>
+      <button id="closeModalBtn" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-600 transition" aria-label="Close consultation modal">
+        <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
       </button>
 
       <div class="mb-5">
@@ -1323,7 +1351,7 @@
           <span>FREE ESTIMATE & 3D WALKTHROUGH</span>
         </span>
         <h3 class="font-serif text-2xl font-bold text-stone-900">Book Design Consultation</h3>
-        <p class="text-xs text-stone-500 mt-1">
+        <p class="text-xs text-stone-600 mt-1">
           Our principal designer will connect with you within 2 business hours.
         </p>
       </div>
@@ -1377,13 +1405,8 @@
     </div>
   </div>
 
-  <!-- Lucide Icon Initializer Script -->
-  <script>
-    lucide.createIcons();
-  </script>
-
   <!-- Application Logic -->
-  <script src="app.js"></script>
+  <script src="app.js" defer></script>
 
 </body>
 </html>
